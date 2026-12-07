@@ -11,7 +11,7 @@ from rich.text import Text
 from rich import box
 
 from .models import Author, Publication
-from .utils import ads_link, h_index, ordinal, parse_ads_date, truncate, years_since
+from .utils import ads_link, h_index, ordinal, parse_ads_date, years_since
 
 logger = logging.getLogger(__name__)
 
@@ -224,9 +224,12 @@ class ReportGenerator:
         )
         table.add_column("ID", justify="right", style="magenta", width=4)
         table.add_column("Pos", justify="center", style="blue", width=4)
-        table.add_column("Title", style="cyan", no_wrap=False, max_width=60)
+        # Title is the only column allowed to shrink; each title is
+        # ellipsised to a single line so narrow terminals don't produce
+        # two-line rows (blank gaps in every other column).
+        table.add_column("Title", style="cyan", min_width=20, max_width=60)
         table.add_column(
-            "Citations\n(90d)\n(per yr)", justify="right", style="green", width=18
+            "Citations\n(90d)\n(per yr)", justify="right", style="green", no_wrap=True
         )
         table.add_column("Year", style="yellow", width=6)
         table.add_column("ADS Link", style="blue", no_wrap=True)
@@ -253,7 +256,7 @@ class ReportGenerator:
             table.add_row(
                 str(pub.id),
                 author_position,
-                truncate(pub.title, 38),
+                Text(pub.title or "", no_wrap=True, overflow="ellipsis"),
                 cite_info,
                 year_display,
                 ads_link(pub.bibcode),
