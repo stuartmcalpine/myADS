@@ -1,3 +1,4 @@
+import os
 from urllib.parse import urlencode
 import requests
 import logging
@@ -9,6 +10,11 @@ from typing import Dict, List, Optional, Union, Generator, Any, Tuple
 
 # Configure logging
 logger = logging.getLogger(__name__)
+
+# ADS is now SciX (Science Explorer); the API itself is unchanged.
+DEFAULT_API_URL = "https://api.scixplorer.org/v1/search/query"
+ABS_BASE_URL = "https://scixplorer.org/abs"
+API_URL_ENV_VAR = "MYADS_API_URL"
 
 
 def _is_missing(value: Any) -> bool:
@@ -49,7 +55,7 @@ class ADSQuery:
     """
 
     # Class constants
-    ADS_BASE_URL = "https://ui.adsabs.harvard.edu/abs"
+    ADS_BASE_URL = ABS_BASE_URL
 
     def __init__(
         self,
@@ -336,11 +342,13 @@ class ADSQueryWrapper:
     """
 
     # Class constants
-    API_URL = "https://api.adsabs.harvard.edu/v1/search/query"
+    API_URL = DEFAULT_API_URL
     MAX_ROWS_PER_QUERY = 2000
     REQUEST_TIMEOUT = 60  # seconds
 
-    def __init__(self, ads_token: str, max_attempts: int = 3):
+    def __init__(
+        self, ads_token: str, max_attempts: int = 3, api_url: Optional[str] = None
+    ):
         """
         Initialize the ADS API wrapper.
 
@@ -350,8 +358,12 @@ class ADSQueryWrapper:
             Your ADS API token.
         max_attempts : int, optional
             Maximum number of attempts for failed requests, by default 3.
+        api_url : str, optional
+            Search endpoint to query. Defaults to $MYADS_API_URL if set,
+            otherwise the SciX API.
         """
         self.token = ads_token
+        self.api_url = api_url or os.environ.get(API_URL_ENV_VAR) or self.API_URL
         self.max_attempts = max_attempts
         self.ads_api_calls = 0
         self.ads_api_calls_remaining = None
@@ -521,7 +533,7 @@ class ADSQueryWrapper:
 
         # Encode and build URL
         query_string = urlencode(params)
-        url = f"{self.API_URL}?{query_string}"
+        url = f"{self.api_url}?{query_string}"
 
         # Set up headers with auth token
         headers = {"Authorization": f"Bearer {self.token}"}

@@ -69,3 +69,17 @@ def test_missing_fields_are_none_on_papers(mock_ads_token):
     (paper,) = result.papers
     assert paper.title == "A title"
     assert paper.doi is None
+
+
+def test_api_url_defaults_to_scix(mock_ads_token, temp_env):
+    wrapper = ADSQueryWrapper(mock_ads_token)
+    with patch("myads.query.requests.get", return_value=_response([])) as get:
+        wrapper.get("q", "bibcode")
+    assert get.call_args[0][0].startswith("https://api.scixplorer.org/v1/search/query?")
+
+
+def test_api_url_can_be_overridden(mock_ads_token, temp_env):
+    temp_env.setenv("MYADS_API_URL", "https://example.org/env")
+    assert ADSQueryWrapper(mock_ads_token).api_url == "https://example.org/env"
+    explicit = ADSQueryWrapper(mock_ads_token, api_url="https://example.org/arg")
+    assert explicit.api_url == "https://example.org/arg"

@@ -1,6 +1,6 @@
 # myADS
 
-myADS is a lightweight Python package to track citations to your (or others') research papers via the NASA ADS API.
+myADS is a lightweight Python package to track citations to your (or others') research papers via the NASA ADS API (now [SciX, the Science Explorer](https://scixplorer.org)).
 
 It helps you:
 - Report an author's current citation stats with author position and publication IDs
@@ -31,7 +31,7 @@ No manual database setup needed — it is created automatically at `~/.local/sha
 
 ### 1. Add Your ADS API Token
 
-First, get your token [here](https://ui.adsabs.harvard.edu/user/settings/token).
+First, get your token [here](https://scixplorer.org/user/settings/token) (ADS is now SciX; existing ADS tokens keep working).
 
 Then add it:
 
@@ -276,6 +276,13 @@ During `myads check`, you may be prompted to remove papers not found in current 
 - Answer 'n' to keep the paper if you know it's yours
 - Use `myads ignore <pub_id>` to keep but exclude from tracking
 - Answer 'y' to remove if it was incorrectly added
+
+### API Endpoint
+
+myADS queries the SciX API (`https://api.scixplorer.org/v1/search/query`), which is the same API ADS used under its old address. To point it somewhere else, e.g. the legacy ADS host:
+```bash
+export MYADS_API_URL=https://api.adsabs.harvard.edu/v1/search/query
+```
 
 ### Rate Limits
 

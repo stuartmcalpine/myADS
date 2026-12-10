@@ -24,6 +24,7 @@ def temp_env(monkeypatch):
     """Provide a clean environment for testing."""
     # Clear any existing myADS environment variables
     monkeypatch.delenv("MYADS_DATABASE_PATH", raising=False)
+    monkeypatch.delenv("MYADS_API_URL", raising=False)
     monkeypatch.delenv("XDG_DATA_HOME", raising=False)
     return monkeypatch
 

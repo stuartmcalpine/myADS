@@ -3,11 +3,11 @@
 import datetime
 from typing import Iterable, Optional
 
-ADS_ABS_URL = "https://ui.adsabs.harvard.edu/abs"
+from ..query import ABS_BASE_URL as ADS_ABS_URL
 
 
 def ads_link(bibcode: str) -> str:
-    """Return the ADS abstract page URL for a bibcode."""
+    """Return the SciX (formerly ADS) abstract page URL for a bibcode."""
     return f"{ADS_ABS_URL}/{bibcode}/abstract"
 
 
